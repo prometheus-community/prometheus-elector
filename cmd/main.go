@@ -154,7 +154,7 @@ func run() int {
 
 		klog.Info("Graceful shutdown, leaving the election")
 
-		if err := elector.Stop(stopCtx); err != nil && errors.Is(err, election.ErrNotRunning) {
+		if err := elector.Stop(stopCtx); err != nil && !errors.Is(err, election.ErrNotRunning) {
 			klog.ErrorS(err, "Unable to leave the election")
 		}
 
