@@ -37,7 +37,12 @@ func (r *retryNotifier) Notify(ctx context.Context) error {
 
 		if j > 0 {
 			klog.ErrorS(err, "Failed to notify prometheus, will retry...", "attempt", r.maxAttempts-j, "maxAttempts", r.maxAttempts)
-			time.Sleep(r.delay)
+
+			select {
+			case <-ctx.Done():
+				return nil
+			case <-time.After(r.delay):
+			}
 		}
 	}
 
