@@ -126,12 +126,15 @@ func run() int {
 			OnStoppedLeading: func() {
 				klog.Info("Stopped leading, applying follower configuration.")
 
-				if err := reconciller.Reconcile(ctx, false); err != nil {
+				stopCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+
+				if err := reconciller.Reconcile(stopCtx, false); err != nil {
 					klog.ErrorS(err, "Failed to reconcile configurations")
 					return
 				}
 
-				if err := notifier.Notify(ctx); err != nil {
+				if err := notifier.Notify(stopCtx); err != nil {
 					klog.ErrorS(err, "Failed to notify prometheus")
 					return
 				}
