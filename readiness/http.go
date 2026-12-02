@@ -63,6 +63,7 @@ func (w *httpWaiter) checkReadiness(ctx context.Context) (bool, error) {
 		klog.ErrorS(err, "Failed to check if Prometheus is ready")
 		return false, nil
 	}
+	defer rsp.Body.Close()
 
 	if rsp.StatusCode != http.StatusOK {
 		klog.InfoS("Prometheus isn't ready yet", "status", rsp.StatusCode)
