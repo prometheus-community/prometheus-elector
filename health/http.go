@@ -98,6 +98,7 @@ func (c *HTTPChecker) doCheck(ctx context.Context) (bool, error) {
 		klog.ErrorS(err, "unable to query the health endpoint")
 		return false, nil
 	}
+	defer func() { _ = resp.Body.Close() }()
 
 	// [200, 300[ then OK.
 	if resp.StatusCode >= http.StatusOK && resp.StatusCode < http.StatusMultipleChoices {
